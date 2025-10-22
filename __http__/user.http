@@ -1,0 +1,31 @@
+GET Http://localhost:3000/users
+
+###
+
+POST Http://localhost:3000/users
+Content-Type: application/json
+
+{
+  "email":"test-1@naver.com",
+  "firstName":"test-1",
+  "lastName":"test",
+  "address":"인천" 
+}
+
+###
+
+GET Http://localhost:3000/users/449465c0-9966-4dd6-b189-51f3d63c94cc
+
+###
+
+PATCH Http://localhost:3000/users/449465c0-9966-4dd6-b189-51f3d63c94cc
+Content-Type: application/json
+
+{
+  "lastName":"민민"
+}
+
+
+###
+
+DELETE  Http://localhost:3000/users/449465c0-9966-4dd6-b189-51f3d63c94cc
