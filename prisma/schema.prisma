@@ -22,3 +22,21 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+model Product {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  category    category
+  price       Float
+  stock       Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+enum category {
+  FASHION
+  BEAUTY
+  ELECTRONICS
+  HOME_INTERIOR
+}
