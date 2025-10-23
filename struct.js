@@ -1,0 +1,30 @@
+import * as s from 'superstruct';
+import isEmail from 'is-email';
+
+export const CreaterUser = s.object({
+  email: s.define('Email', isEmail),
+  firstName: s.size(s.string(), 1, 30),
+  lastName: s.size(s.string(), 1, 30),
+  address: s.string(),
+});
+
+export const PatchUser = s.partial(CreaterUser);
+
+const CATEGORIES = [
+  'FASHION',
+  'BEAUTY',
+  'ELECTRONICS',
+  'HOME_INTERIOR',
+  'KITCHENWARE',
+  'SPORTS',
+  'HOUSEHOLD_SUPPLIES',
+];
+export const CreateProduct = s.object({
+  name: s.size(s.string(), 1, 60),
+  description: s.string(),
+  category: s.enums(CATEGORIES),
+  price: s.min(s.number(), 0),
+  stock: s.min(s.integer(), 0),
+});
+
+export const PatchProduct = s.partial(CreateProduct);

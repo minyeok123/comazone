@@ -1,6 +1,8 @@
 import express from 'express';
 import { PrismaClient } from '@prisma/client';
 import { create } from 'superstruct';
+import { assert } from 'superstruct';
+import { CreateProduct, CreaterUser, PatchProduct, PatchUser } from './struct.js';
 
 const app = express();
 app.use(express.json());
@@ -44,7 +46,7 @@ app.get('/users/:id', async (req, res) => {
 
 app.post('/users', async (req, res) => {
   const data = req.body;
-  console.log(data);
+  assert(data, CreaterUser);
   const user = await prisma.user.create({
     data, //쇼트핸드
   });
@@ -55,6 +57,7 @@ app.patch('/users/:id', async (req, res) => {
   const { id } = req.params;
   //const id = req.params.id
   const data = req.body;
+  assert(data, PatchUser);
   const user = await prisma.user.update({
     where: { id },
     data, // 쇼트핸드 data:data
@@ -79,6 +82,9 @@ app.get('/products', async (req, res) => {
       orderBy = { price: 'asc' };
       break;
     case 'priceHighest':
+      orderBy = { createdAt: 'desc' };
+      break;
+    case 'oldest':
       orderBy = { createdAt: 'asc' };
       break;
     case 'newest':
@@ -111,6 +117,7 @@ app.get('/products/:id', async (req, res) => {
 
 app.post('/products', async (req, res) => {
   const data = req.body;
+  assert(data, CreateProduct);
   const product = await prisma.product.create({
     data: data,
   });
@@ -120,6 +127,7 @@ app.post('/products', async (req, res) => {
 app.patch('/products/:id', async (req, res) => {
   const id = req.params.id;
   const data = req.body;
+  assert(data, PatchProduct);
   const product = await prisma.product.update({
     where: { id: id },
     data: data,
