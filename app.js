@@ -47,9 +47,24 @@ app.get('/users/:id', async (req, res) => {
 app.post('/users', async (req, res) => {
   const data = req.body;
   assert(data, CreaterUser);
+  const { userPreference, ...userFields } = req.body;
+
   const user = await prisma.user.create({
-    data, //쇼트핸드
+    data: {
+      ...userFields,
+      userPreference: {
+        create: {
+          receiveEmail: userPreference.receiveEmail,
+        },
+      },
+    },
+    include: {
+      userPreference: true,
+    },
   });
+  // const user = await prisma.user.create({
+  //   data, //쇼트핸드
+  // });
   res.status(201).send(user);
 });
 
@@ -118,10 +133,11 @@ app.get('/products/:id', async (req, res) => {
 app.post('/products', async (req, res) => {
   const data = req.body;
   assert(data, CreateProduct);
+
   const product = await prisma.product.create({
     data: data,
   });
-  res.status(201).send(product);
+  res.status(201).send(user);
 });
 
 app.patch('/products/:id', async (req, res) => {
