@@ -1,3 +1,4 @@
 node_modules/
 .env
-__http__/
+__http__
+__http__/user.http

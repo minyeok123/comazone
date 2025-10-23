@@ -1,5 +1,6 @@
 import express from 'express';
 import { PrismaClient } from '@prisma/client';
+import { create } from 'superstruct';
 
 const app = express();
 app.use(express.json());
@@ -8,8 +9,23 @@ const prisma = new PrismaClient();
 
 //users
 app.get('/users', async (req, res) => {
-  const users = await prisma.user.findMany();
-  console.log(users);
+  const { offset = 0, limit = 10, order = 'newest' } = req.query;
+  let orderBy;
+  switch (order) {
+    case 'oldest':
+      orderBy = { createdAt: 'asc' };
+    case 'newest':
+      orderBy = { createdAt: 'desc' };
+      break;
+    default:
+      orderBy = { createdAt: 'desc' };
+  }
+  const users = await prisma.user.findMany({
+    orderBy,
+    skip: parseInt(offset),
+    take: parseInt(limit),
+  });
+
   res.send(users);
 });
 
@@ -56,7 +72,28 @@ app.delete('/users/:id', async (req, res) => {
 
 //product
 app.get('/products', async (req, res) => {
-  const product = await prisma.product.findMany();
+  const { offset = 0, limit = 0, order = 'newest', category } = req.query;
+  let orderBy;
+  switch (order) {
+    case 'priceLowest':
+      orderBy = { price: 'asc' };
+      break;
+    case 'priceHighest':
+      orderBy = { createdAt: 'asc' };
+      break;
+    case 'newest':
+      orderBy = { createdAt: 'desc' };
+      break;
+    default:
+      orderBy = { createAt: 'desc' };
+  }
+  const where = category ? { category: category } : {};
+  const product = await prisma.product.findMany({
+    where,
+    orderBy,
+    skip: parseInt(offset),
+    take: parseInt(limit),
+  });
   res.send(product);
 });
 
