@@ -9,6 +9,21 @@ app.use(express.json());
 
 const prisma = new PrismaClient();
 
+function asyncHandler(handler) {
+  return async function (req, res) {
+    try {
+      await handler(req, res);
+    } catch (e) {
+      console.log(e);
+      if (e.code === 'p2025') {
+        res.sendStatus(404);
+      } else {
+        res.status(500).send({ message: e.message });
+      }
+    }
+  };
+}
+
 //users
 app.get('/users', async (req, res) => {
   const { offset = 0, limit = 10, order = 'newest' } = req.query;
@@ -34,19 +49,19 @@ app.get('/users', async (req, res) => {
   res.send(users);
 });
 
-app.get('/users/:id', async (req, res) => {
-  const id = req.params.id;
-  const user = await prisma.user.findUnique({
-    include: { userPreference: true },
-    where: { id },
-  });
-  console.log(user);
-  if (user) {
+app.get(
+  '/users/:id',
+  asyncHandler(async (req, res) => {
+    const id = req.params.id;
+
+    const user = await prisma.user.findUniqueOrThrow({
+      include: { userPreference: true },
+      where: { id },
+    });
+
     res.send(user);
-  } else {
-    res.status(404).send({ message: 'cannot find given id' });
-  }
-});
+  }),
+);
 
 app.post('/users', async (req, res) => {
   assert(req.body, CreaterUser);
@@ -203,27 +218,30 @@ app.post('/orders', async (req, res) => {
     return res.status(500).send({ message: 'insufficient stock' });
   }
 
-  await Promise.all(
-    productIds.map((id) => {
-      return prisma.product.update({
-        where: { id },
-        data: { stock: { decrement: getQuantity(id) } },
-      });
-    }),
-    //[Promise,Promise,Promise]
-  );
-
-  const order = await prisma.order.create({
-    data: {
-      ...orderPropertis,
-      orderItems: {
-        create: orderItems,
-      },
-    },
-    include: {
-      orderItems: true,
-    },
+  //트랙션
+  const quries = productIds.map((id) => {
+    return prisma.product.update({
+      where: { id },
+      data: { stock: { decrement: getQuantity(id) } },
+    });
   });
+  //[Promise,Promise,Promise]
+
+  //주문 생성
+  const [order] = await prisma.$transaction([
+    prisma.order.create({
+      data: {
+        ...orderPropertis,
+        orderItems: {
+          create: orderItems,
+        },
+      },
+      include: {
+        orderItems: true,
+      },
+    }),
+  ]);
+
   res.send(order);
 });
 
