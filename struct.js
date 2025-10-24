@@ -42,3 +42,13 @@ export const CreateOrder = s.object({
     }),
   ),
 });
+
+const ORDER_STATUS = ['PENDING', 'COMPELTE'];
+
+export const PatchOrder = s.object({
+  status: s.enums(ORDER_STATUS),
+});
+
+export const SaveProduct = s.object({
+  productId: s.define('Uuid', (value) => isUuid.v4(value)),
+});
